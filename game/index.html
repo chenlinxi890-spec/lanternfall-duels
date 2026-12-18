@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfall Duels — a suit-duel card game</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <div id="backdrop"></div>
+  <canvas id="fx" width="1280" height="800"></canvas>
+
+  <!-- ======= title screen ======= -->
+  <section id="screen-title" class="screen">
+    <div class="title-lanterns" aria-hidden="true">
+      <span class="lantern l-ember"></span><span class="lantern l-tide"></span>
+      <span class="lantern l-gale"></span><span class="lantern l-root"></span>
+    </div>
+    <h1 class="game-title">LANTERNFALL</h1>
+    <p class="game-subtitle">D U E L S</p>
+    <p class="title-tag">An open-hand suit duel. Read the Keeper's hand.<br>Counter its intent. Chain your lanterns. Snuff its light.</p>
+    <div id="title-fan" aria-hidden="true"></div>
+    <div class="title-rules">
+      <div class="rule-chip"><b class="c-ember">◆ Ember</b> devours <b class="c-root">■ Root</b></div>
+      <div class="rule-chip"><b class="c-root">■ Root</b> stills <b class="c-gale">▲ Gale</b></div>
+      <div class="rule-chip"><b class="c-gale">▲ Gale</b> scatters <b class="c-tide">● Tide</b></div>
+      <div class="rule-chip"><b class="c-tide">● Tide</b> drowns <b class="c-ember">◆ Ember</b></div>
+    </div>
+    <button id="btn-start" class="big-btn">▶&nbsp; Light the table</button>
+    <p class="title-keys">Click a card or press <kbd>1</kbd>–<kbd>5</kbd>, then <kbd>Enter</kbd> to play · <kbd>D</kbd> rest &amp; draw · <kbd>H</kbd> help · <kbd>M</kbd> mute</p>
+  </section>
+
+  <!-- ======= duel table ======= -->
+  <section id="screen-table" class="screen hidden">
+    <header id="keeper-bar" class="duelist-bar">
+      <div class="portrait keeper-portrait" title="The Keeper"><span class="portrait-glyph">♟</span></div>
+      <div class="duelist-meta">
+        <div class="duelist-name">THE KEEPER <span id="keeper-tricks" class="tricks"></span></div>
+        <div class="life-track"><div id="keeper-life-fill" class="life-fill keeper-fill"></div>
+          <span id="keeper-life-text" class="life-text"></span></div>
+        <div id="keeper-pips" class="pips"></div>
+      </div>
+      <div id="keeper-hand" class="hand hand-keeper"></div>
+      <div id="intent" class="intent"></div>
+    </header>
+
+    <main id="arena">
+      <div id="cycle-wheel" aria-hidden="true"></div>
+      <div id="arena-keeper" class="arena-slot"></div>
+      <div id="versus">
+        <div id="round-label">TRICK 1</div>
+        <div id="vs-badge">VS</div>
+        <div id="chain-meter"></div>
+      </div>
+      <div id="arena-player" class="arena-slot"></div>
+      <div id="banner" class="hidden"></div>
+      <div id="log-line"></div>
+    </main>
+
+    <footer id="player-bar" class="duelist-bar">
+      <div class="portrait player-portrait" title="You, the Lamplighter"><span class="portrait-glyph">✦</span></div>
+      <div class="duelist-meta">
+        <div class="duelist-name">YOU · LAMPLIGHTER <span id="player-tricks" class="tricks"></span></div>
+        <div class="life-track"><div id="player-life-fill" class="life-fill player-fill"></div>
+          <span id="player-life-text" class="life-text"></span></div>
+        <div id="player-pips" class="pips"></div>
+      </div>
+      <div id="player-hand" class="hand hand-player"></div>
+      <div id="table-actions">
+        <div id="piles"></div>
+        <button id="btn-play" class="act-btn primary">Play card ⏎</button>
+        <button id="btn-rest" class="act-btn">Rest &amp; draw (D)</button>
+        <button id="btn-help" class="act-btn small">? Help (H)</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======= win / loss screens ======= -->
+  <section id="screen-end" class="screen hidden">
+    <div id="end-lanterns" aria-hidden="true"></div>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-line"></p>
+    <div id="end-stats"></div>
+    <button id="btn-again" class="big-btn">↻&nbsp; Duel again</button>
+    <p class="title-keys">Press <kbd>Enter</kbd> to duel again</p>
+  </section>
+
+  <!-- ======= help overlay ======= -->
+  <section id="screen-help" class="screen hidden">
+    <div class="help-card">
+      <h2>How the duel works</h2>
+      <ul>
+        <li><b>Open hands.</b> You see every card the Keeper holds, and its <b>intent</b> each trick. Read it, then counter it.</li>
+        <li><b>Power</b> = card value, <b>+3</b> if your suit beats theirs: <span class="c-ember">◆ Ember</span> &gt; <span class="c-root">■ Root</span> &gt; <span class="c-gale">▲ Gale</span> &gt; <span class="c-tide">● Tide</span> &gt; <span class="c-ember">◆ Ember</span>. Higher power wins the trick and deals the difference (minimum 1).</li>
+        <li><b>Cost.</b> Cards cost 1–3 energy (the pips). You regain 2 energy each trick, up to 6. <b>Rest</b> to draw a card and gain 3 energy — but the Keeper strikes unopposed for half its card.</li>
+        <li><b>Chain.</b> Win tricks with the same suit in a row to build a chain: +1 damage per link, draw at ×2, heal 3 at ×3.</li>
+        <li><b>Suit gifts</b> when you win: <span class="c-ember">◆ Ember</span> burns +2 · <span class="c-tide">● Tide</span> heals 2 · <span class="c-gale">▲ Gale</span> draws 1 and shakes a card from the Keeper · <span class="c-root">■ Root</span> raises 3 shield.</li>
+        <li><b>Mirror.</b> Equal values: both duelists draw, and the trick winner strikes +2 harder. A dead-even power is a <b>Clash</b>: both take 2.</li>
+        <li>First light to fall — 30 life to zero — ends the duel.</li>
+      </ul>
+      <button id="btn-close-help" class="big-btn">Back to the table</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
